@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Your real target sites stay local (copy targets.txt.example to targets.txt)
+targets.txt
+
+# Generated proxy lists (rebuilt every run)
+output/*
+!output/.gitkeep

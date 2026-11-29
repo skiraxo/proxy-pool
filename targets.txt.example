@@ -1,0 +1,8 @@
+# Websites to test proxies against - one URL per line.
+# Copy this file to `targets.txt` (which is git-ignored) and add the real pages you want
+# proxies proven against. Blank lines and lines starting with # are ignored. An empty list
+# falls back to a neutral site (Google), which keeps the list reusable anywhere.
+#
+# Example:
+# https://example.com/
+# https://another-site.example/
