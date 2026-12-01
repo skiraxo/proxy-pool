@@ -42,8 +42,20 @@ TARGET_MODE = (os.environ.get("PROXY_POOL_TARGET_MODE") or "all").lower()  # [PR
 CHECK_TARGET = os.environ.get("PROXY_POOL_CHECK_TARGET", "1") != "0"  # [PROXY_POOL_CHECK_TARGET]
 
 # --- SPEED / LIMITS ---
-TIMEOUT_S = float(os.environ.get("PROXY_POOL_TIMEOUT") or "12")        # [PROXY_POOL_TIMEOUT] per request
-CONCURRENCY = int(os.environ.get("PROXY_POOL_CONCURRENCY") or "200")   # [PROXY_POOL_CONCURRENCY] tested at once
+# TIMEOUT_S is the WHOLE check (connect + the entire response). CONNECT_TIMEOUT_S caps just
+# the "reach the proxy" part (the TCP handshake). This split is the big speed win: ~99% of
+# free proxies are dead, and a dead one used to burn the full TIMEOUT_S failing to connect.
+# With a short connect budget it's dropped fast, while a GOOD-but-slow proxy still gets the
+# full TIMEOUT_S to fetch - so the good list is unharmed. (This is exactly what the most
+# popular checker, monosans/proxy-scraper-checker, does: connect_timeout 5s / timeout 10s.)
+# Rough run time = total_proxies / CONCURRENCY * CONNECT_TIMEOUT_S, so the connect budget and
+# concurrency drive the clock far more than TIMEOUT_S does.
+TIMEOUT_S = float(os.environ.get("PROXY_POOL_TIMEOUT") or "12")        # [PROXY_POOL_TIMEOUT] whole check
+CONNECT_TIMEOUT_S = float(os.environ.get("PROXY_POOL_CONNECT_TIMEOUT") or "5")  # [PROXY_POOL_CONNECT_TIMEOUT] reach-the-proxy only
+# Tested at once. Higher = faster, but every lane is an open socket: on Windows the selector
+# event loop caps at 512, and on any OS you're bounded by the open-file limit, so keep it
+# comfortably under 512 locally. GitHub (Linux) can push higher via the env var.
+CONCURRENCY = int(os.environ.get("PROXY_POOL_CONCURRENCY") or "300")   # [PROXY_POOL_CONCURRENCY] tested at once
 MAX_LATENCY_MS = int(os.environ.get("PROXY_POOL_MAX_LATENCY") or "8000")  # [PROXY_POOL_MAX_LATENCY] drop slower
 # Cap how many proxies to validate (0 = no cap). Handy for a quick smoke test.
 LIMIT = int(os.environ.get("PROXY_POOL_LIMIT") or "0")                 # [PROXY_POOL_LIMIT]

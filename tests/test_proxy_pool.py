@@ -91,5 +91,38 @@ class ReportTests(unittest.TestCase):
         self.assertIn("https://example.com/", out)
 
 
+class ConnectTimeoutTests(unittest.IsolatedAsyncioTestCase):
+    """The connect/total timeout split is the main speed fix, so pin that it's actually wired."""
+
+    class _Cfg:
+        TIMEOUT_S = 12.0
+        CONNECT_TIMEOUT_S = 5.0
+        USER_AGENT = "test"
+
+    async def test_sock_connect_separated_from_total(self):
+        import validate
+        session, kwargs = await validate._open_session(Proxy("1.2.3.4", 8080, "http"), self._Cfg)
+        try:
+            self.assertEqual(session.timeout.total, 12.0)
+            self.assertEqual(session.timeout.sock_connect, 5.0)
+            self.assertEqual(kwargs, {"proxy": "http://1.2.3.4:8080"})
+        finally:
+            await session.close()
+
+    async def test_missing_connect_timeout_falls_back_safely(self):
+        import validate
+
+        class Cfg:
+            TIMEOUT_S = 12.0
+            USER_AGENT = "test"
+
+        session, _ = await validate._open_session(Proxy("1.2.3.4", 8080, "http"), Cfg)
+        try:
+            self.assertEqual(session.timeout.total, 12.0)
+            self.assertIsNone(session.timeout.sock_connect)
+        finally:
+            await session.close()
+
+
 if __name__ == "__main__":
     unittest.main()

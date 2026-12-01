@@ -33,7 +33,12 @@ async def get_real_ip(cfg=config):
 async def _open_session(proxy, cfg):
     """A ClientSession wired to this proxy, plus the per-request kwargs to use with it."""
     import aiohttp
-    timeout = aiohttp.ClientTimeout(total=cfg.TIMEOUT_S)
+    # total = the whole check; sock_connect = just reaching the proxy. A dead proxy fails the
+    # TCP connect in CONNECT_TIMEOUT_S instead of hanging for the full TIMEOUT_S, which is where
+    # almost all the build time used to go (see config.py). A good-but-slow proxy connects fast
+    # and still gets the full total for its fetch, so this never drops a good one.
+    connect_timeout = getattr(cfg, "CONNECT_TIMEOUT_S", None)
+    timeout = aiohttp.ClientTimeout(total=cfg.TIMEOUT_S, sock_connect=connect_timeout)
     headers = {"User-Agent": cfg.USER_AGENT}
     if proxy.protocol in ("http", "https"):
         session = aiohttp.ClientSession(timeout=timeout, headers=headers)
