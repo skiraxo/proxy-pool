@@ -6,7 +6,7 @@ import os
 # --- OUTPUT ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
-TXT_FILE = os.path.join(OUTPUT_DIR, "proxies.txt")     # the good list your scrapers read
+TXT_FILE = os.path.join(OUTPUT_DIR, "proxies.txt")     # the good list your client code reads
 JSON_FILE = os.path.join(OUTPUT_DIR, "proxies.json")   # same list + details
 REPORT_FILE = os.path.join(OUTPUT_DIR, "report.html")  # open in a browser to see stats
 

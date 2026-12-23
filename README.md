@@ -1,7 +1,7 @@
 # Proxy Pool
 
 A small, standalone tool that **fetches fresh free proxies, tests them, and writes a clean
-"good" list** any scraper can read. It's deliberately separate from any one scraper, so you
+"good" list** any HTTP client can read. It's not tied to any one app, so you
 can reuse it everywhere.
 
 ```
@@ -14,7 +14,7 @@ Everything lands in `output/` (rebuilt every run, git-ignored):
 
 | File | What it is |
 |---|---|
-| `proxies.txt` | the good list, one `scheme://host:port` per line - **this is what your scrapers read** |
+| `proxies.txt` | the good list, one `scheme://host:port` per line - **this is the list your code reads** |
 | `proxies.json` | the same proxies with details (protocol, latency, ...) + run stats |
 | `report.html` | open in a browser to see the run's numbers and the top proxies |
 
@@ -54,7 +54,7 @@ Run the tests (no network needed):
 python -m unittest discover -s tests
 ```
 
-## Using the list in a scraper
+## Using the list in your code
 
 ```python
 with open("output/proxies.txt", encoding="utf-8") as f:

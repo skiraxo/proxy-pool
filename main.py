@@ -3,7 +3,7 @@
     fetch  ->  dedupe  ->  validate (alive / anonymous / fast / target)  ->  rank  ->  write
 
 Run:    python main.py          (or double-click "Update Proxies.bat" on Windows)
-Output: output/proxies.txt      one `scheme://host:port` per line - what your scrapers read
+Output: output/proxies.txt      one `scheme://host:port` per line - what your client code reads
         output/proxies.json     the same list with details (latency, protocol, ...)
         output/report.html      open in a browser to see the run's stats
 """
